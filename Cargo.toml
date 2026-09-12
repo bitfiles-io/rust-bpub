@@ -1,0 +1,21 @@
+[package]
+name = "bpub"
+version = "0.1.0"
+edition = "2021"
+description = "Detect and decode BPUB (fake-pubkey Bitcoin data embedding) transactions"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+# Match kyoto's (github.com/2140-dev/kyoto) bitcoin/bitcoin_hashes versions so
+# `bitcoin::Transaction` values can be passed between the two without conversion.
+bitcoin = { version = "0.32", default-features = false }
+hashes = { package = "bitcoin_hashes", version = "0.20" }
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+hex = "0.4"
+
+[[bin]]
+name = "bpub-txrecover"
+path = "src/bin/txrecover.rs"
