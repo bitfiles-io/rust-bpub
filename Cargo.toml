@@ -4,6 +4,10 @@ version = "0.1.0"
 edition = "2021"
 description = "Detect and decode BPUB (fake-pubkey Bitcoin data embedding) transactions"
 license = "MIT OR Apache-2.0"
+repository = "https://github.com/bitfiles-io/rust-bpub"
+readme = "README.md"
+keywords = ["bitcoin", "bpub", "steganography", "ordinals"]
+categories = ["encoding", "cryptography::cryptocurrencies"]
 
 [dependencies]
 # Match kyoto's (github.com/2140-dev/kyoto) bitcoin/bitcoin_hashes versions so
