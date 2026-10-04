@@ -64,11 +64,16 @@ fn raw_inflate(data: &[u8]) -> std::io::Result<Vec<u8>> {
 
 /// `bpub_id = sha256("BPUB5" || sha256(data) || size_be_8)`
 pub fn compute_bpub_v5_id(data: &[u8]) -> [u8; 32] {
-    let sha_uncompressed = sha256::Hash::hash(data);
+    bpub_v5_id_from_hash(sha256::Hash::hash(data).as_byte_array(), data.len() as u64)
+}
+
+/// [`compute_bpub_v5_id`] from the content's SHA-256 and size, for when the
+/// content itself isn't at hand (e.g. a multipart manifest).
+pub(crate) fn bpub_v5_id_from_hash(sha256: &[u8; 32], size: u64) -> [u8; 32] {
     let mut preimage = Vec::with_capacity(5 + 32 + 8);
     preimage.extend_from_slice(b"BPUB5");
-    preimage.extend_from_slice(sha_uncompressed.as_byte_array());
-    preimage.extend_from_slice(&(data.len() as u64).to_be_bytes());
+    preimage.extend_from_slice(sha256);
+    preimage.extend_from_slice(&size.to_be_bytes());
     *sha256::Hash::hash(&preimage).as_byte_array()
 }
 

@@ -37,6 +37,41 @@ To cheaply check whether a transaction is worth decoding (e.g. after
 matching a BIP158 filter), use [`looks_like_bpub5`] as a filter step before
 calling [`decode_bpub5_transaction_auto`].
 
+### Multipart files
+
+A file too large for one reveal transaction is split across several *part*
+inscriptions, tied together by a *manifest* inscription whose txid is the
+file's link (the format is specified in the
+[TypeScript library's README](https://github.com/bitfiles-io/bpub#multipart-files)).
+Both decode like any other inscription; [`parse_manifest`] and
+[`assemble_multipart`] put the file back together:
+
+```rust
+use bpub::{assemble_multipart, decode_bpub5_transaction_auto, is_manifest_meta, parse_manifest};
+
+/// `fetch` looks a transaction up by txid, e.g. from an explorer or your own node.
+fn recover(
+    manifest_tx: &bitcoin::Transaction,
+    fetch: impl Fn(&bitcoin::Txid) -> bitcoin::Transaction,
+) -> Result<Option<Vec<u8>>, Box<dyn std::error::Error>> {
+    let file = decode_bpub5_transaction_auto(manifest_tx)?;
+    if !is_manifest_meta(&file.meta) {
+        return Ok(None);
+    }
+    let manifest = parse_manifest(&file.content)?;
+    let parts = manifest
+        .parts
+        .iter()
+        .map(|txid| decode_bpub5_transaction_auto(&fetch(txid)).map(|part| part.content))
+        .collect::<Result<Vec<_>, _>>()?;
+    // manifest.file_meta() has the whole file's mime, filename, size, sha256 and bpub_id.
+    Ok(Some(assemble_multipart(&manifest, &parts)?))
+}
+```
+
+Parts are marked with [`is_part_meta`], so an indexer can tell them apart
+from standalone files without first finding their manifest.
+
 ### CLI
 
 The crate ships a small CLI, `bpub-txrecover`, mirroring `bpub.py txrecover`:
@@ -65,6 +100,10 @@ cargo run --bin bpub-txrecover -- data/transaction.txt > /tmp/recovered.jpg
   XOR-obfuscated, optionally deflated body carrying a header (version,
   flags, size, SHA-256), optional JSON metadata (mime type, filename,
   `bpub_id`), and the file content ([`decode_bpub5_stream`]).
+
+- **`manifest`** — reads multipart manifests ([`parse_manifest`]) and
+  reassembles their parts ([`assemble_multipart`]), checking the result
+  against the manifest's size and SHA-256.
 
 See the module-level docs in `src/stream.rs` for the exact byte layout.
 
