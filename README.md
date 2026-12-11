@@ -92,6 +92,14 @@ cargo run --bin bpub-txrecover -- data/transaction.txt > /tmp/recovered.jpg
 
 - **`script`** — parses a `redeemScript` as a BPUB 1-of-N multisig
   ([`parse_bpub_multisig`]) or as an owner script ([`parse_owner_script`]).
+  Whatever follows `OP_CHECKMULTISIG` is reported as a [`ScriptSuffix`] rather
+  than rejected: `None` (the original 1-of-15 layout), the legacy padded
+  `PadV1`/`PadV2` (1-of-15, spent with 13 padding witness items), `PadV3`
+  (1-of-11 + `OP_1 OP_EQUAL`, the reference implementation's default since
+  2026-11, which Bitcoin Knots v29.5.1+ relays), or `Unknown`. The suffix
+  carries no data, so all of them decode the same way; before this, the parser
+  required `OP_CHECKMULTISIG` to be the last opcode and silently skipped every
+  padded reveal.
 - **`tx`** — scans a transaction's witness stacks for BPUB data-anchor
   scripts sharing a common control pubkey ([`find_bpub5_data_pubkeys`]) and
   reassembles the embedded fake pubkeys into a raw byte stream

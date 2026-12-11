@@ -35,7 +35,10 @@ pub use manifest::{
     assemble_multipart, is_manifest_meta, is_part_meta, parse_manifest, BpubManifest, ManifestError,
     MultipartCompression, MULTIPART_MANIFEST_MIME, MULTIPART_MANIFEST_VERSION, MULTIPART_PART_MIME,
 };
-pub use script::{parse_bpub_multisig, parse_owner_script, BpubMultisig, BpubOwnerScript};
+pub use script::{
+    parse_bpub_multisig, parse_owner_script, BpubMultisig, BpubOwnerScript, ScriptSuffix,
+    PADV3_SUFFIX,
+};
 pub use stream::{compute_bpub_v5_id, decode_bpub5_stream, Bpub5Meta};
 pub use tx::{find_bpub5_data_pubkeys, pubkeys_to_stream, ControlPubkey};
 
